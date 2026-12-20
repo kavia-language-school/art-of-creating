@@ -8,9 +8,28 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#4A0F22">
 <script>
+/* 1.2.1. Сайт завжди відкривається з початку: назва розділу в адресі та стара позиція
+   прокручування не діють під час завантаження. Збережені дані цей код не чіпає. */
+(function (w, d) {
+  var h = w.history, moved = false, l = w.location;
+  function clean() { return l.pathname + l.search; }
+  try { if ('scrollRestoration' in h) h.scrollRestoration = 'manual'; if (l.hash) h.replaceState(null, '', clean()); } catch (e) { /* старий браузер */ }
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (n) { w.addEventListener(n, function () { moved = true; }, { capture: true, passive: true }); });
+  function top() { if (moved) return; var r = d.documentElement, b = r.style.scrollBehavior; r.style.scrollBehavior = 'auto'; w.scrollTo(0, 0); r.style.scrollBehavior = b; }
+  d.addEventListener('DOMContentLoaded', top);
+  w.addEventListener('load', function () { top(); setTimeout(top, 0); setTimeout(function () { top(); try { h.scrollRestoration = 'auto'; } catch (e) { /* старий браузер */ } }, 400); });
+  /* Меню прокручує до розділу, але адреса лишається чистою. Кнопка «Назад» працює. */
+  d.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest) return;
+    var a = e.target.closest('a[href^="#"]'), t = a && d.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    try { h.pushState({ section: t.id }, '', clean()); } catch (x) { return; }
+    e.preventDefault(); t.scrollIntoView();
+    if (!t.hasAttribute('tabindex')) { t.setAttribute('tabindex', '-1'); t.style.outline = 'none'; } try { t.focus({ preventScroll: true }); } catch (x) { /* без фокуса */ }
+  });
+})(window, document);
 /* Запуск: журнал помилок і запасний екран. Старий синтаксис навмисно, щоб працювало всюди. */
 (function (w, d) {
-  var L = w.KAVIA_LOG = { version: '1.2.0', js: [], res: [], ready: false }, tries = 0;
+  var L = w.KAVIA_LOG = { version: '1.2.1', js: [], res: [], ready: false }, tries = 0;
   function cut(u) { return String(u || '').split(/[?#]/)[0].replace(/^.*\/(?=[^\/]+\/[^\/]+$)/, ''); }
   function add(list, text) { var t = new Date().toTimeString().slice(0, 8) + ' ' + String(text).slice(0, 220); if (list.length > 14) list.shift(); list.push(t); if (w.onKaviaLog) w.onKaviaLog(); }
   L.add = function (t) { add(L.js, t); };
