@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Art of Creating — Affirmation Edition</title>
+<meta name="description" content="Персональна творча студія: слова, кольори та майбутня картина.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4A0F22">
+<script>
+/* 1.2.1. Сайт завжди відкривається з початку: назва розділу в адресі та стара позиція
+   прокручування не діють під час завантаження. Збережені дані цей код не чіпає. */
+(function (w, d) {
+  var h = w.history, moved = false, l = w.location;
+  function clean() { return l.pathname + l.search; }
+  try { if ('scrollRestoration' in h) h.scrollRestoration = 'manual'; if (l.hash) h.replaceState(null, '', clean()); } catch (e) { /* старий браузер */ }
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (n) { w.addEventListener(n, function () { moved = true; }, { capture: true, passive: true }); });
+  function top() { if (moved) return; var r = d.documentElement, b = r.style.scrollBehavior; r.style.scrollBehavior = 'auto'; w.scrollTo(0, 0); r.style.scrollBehavior = b; }
+  d.addEventListener('DOMContentLoaded', top);
+  w.addEventListener('load', function () { top(); setTimeout(top, 0); setTimeout(function () { top(); try { h.scrollRestoration = 'auto'; } catch (e) { /* старий браузер */ } }, 400); });
+  /* Меню прокручує до розділу, але адреса лишається чистою. Кнопка «Назад» працює. */
+  d.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest) return;
+    var a = e.target.closest('a[href^="#"]'), t = a && d.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    try { h.pushState({ section: t.id }, '', clean()); } catch (x) { return; }
+    e.preventDefault(); t.scrollIntoView();
+    if (!t.hasAttribute('tabindex')) { t.setAttribute('tabindex', '-1'); t.style.outline = 'none'; } try { t.focus({ preventScroll: true }); } catch (x) { /* без фокуса */ }
+  });
+})(window, document);
+/* Запуск: журнал помилок і запасний екран. Старий синтаксис навмисно, щоб працювало всюди. */
+(function (w, d) {
+  var L = w.KAVIA_LOG = { version: '1.2.1', js: [], res: [], ready: false }, tries = 0;
+  function cut(u) { return String(u || '').split(/[?#]/)[0].replace(/^.*\/(?=[^\/]+\/[^\/]+$)/, ''); }
+  function add(list, text) { var t = new Date().toTimeString().slice(0, 8) + ' ' + String(text).slice(0, 220); if (list.length > 14) list.shift(); list.push(t); if (w.onKaviaLog) w.onKaviaLog(); }
+  L.add = function (t) { add(L.js, t); };
+  w.onerror = function (m, src, line, col) { add(L.js, m + ' (' + cut(src) + ':' + (line || 0) + ':' + (col || 0) + ')'); if (!L.ready) setTimeout(fail, 60); return false; };
+  w.addEventListener('unhandledrejection', function (e) { var r = e.reason; add(L.js, 'Promise: ' + (r && r.message ? (r.name || '') + ' ' + r.message : r)); });
+  w.addEventListener('error', function (e) {
+    var t = e.target; if (!t || t === w || !t.tagName) return; var src = t.currentSrc || t.src || t.href; add(L.res, t.tagName.toLowerCase() + ' ' + cut(src));
+    if (t.tagName === 'LINK' && t.rel === 'stylesheet' && !t.again) setTimeout(function () { var n = d.createElement('link'); n.rel = 'stylesheet'; n.again = 1; n.href = t.href + '&r=' + (+new Date()); d.head.appendChild(n); }, 1200);
+    if (t.tagName === 'SCRIPT' && !L.ready) { if (tries++ < 2) setTimeout(reload, 1500 * tries); else fail(); }
+  }, true);
+  function script(name, next) { var s = d.createElement('script'); s.src = name + '?v=' + L.version + '&r=' + (+new Date()); s.onload = next; d.body.appendChild(s); }
+  function reload() { if (L.ready) return; if (w.KAVIA_CONFIG) script('script.js'); else script('config.js', function () { if (!L.ready) script('script.js'); }); }
+  function fail() {
+    if (L.ready || !d.getElementById('bootFail')) return; var box = d.getElementById('bootFail'); box.hidden = false;
+    var c = w.KAVIA_CONFIG, body = d.getElementById('letterBody');
+    if (c && body && !body.children.length) { d.getElementById('letterHi').textContent = c.letter.greeting.replace('{vocative}', c.person.vocative); for (var i = 0; i < c.letter.paragraphs.length; i++) { var p = d.createElement('p'); p.textContent = c.letter.paragraphs[i]; body.appendChild(p); } d.getElementById('letterBye').textContent = c.letter.closing; d.getElementById('letterSign').textContent = c.letter.signature; }
+    d.getElementById('bootRetry').onclick = function () { w.location.reload(); };
+    d.getElementById('bootClean').onclick = function () { try { for (var i = w.localStorage.length - 1; i >= 0; i--) { var k = w.localStorage.key(i); if (k.indexOf('aoc.') === 0) w.localStorage.removeItem(k); } } catch (e) { /* немає сховища */ } w.location.reload(); };
+    d.getElementById('bootReport').value = w.kaviaReport();
+  }
+  w.addEventListener('load', function () { setTimeout(function () { if (!L.ready && !tries) fail(); }, 1500); });
+
+  /* Хто ми: назви лише для звіту та порад, поведінка сайту від них не залежить */
+  L.who = function () {
+    var u = navigator.userAgent, m, b = 'не визначено', o = 'не визначено', touchMac = /Macintosh/.test(u) && navigator.maxTouchPoints > 1, ios = /iPhone|iPad|iPod/.test(u) || touchMac;
+    var N = [['Instagram', /Instagram[ \/]([\d.]+)/], ['Telegram', /Telegram(?:-Android|Bot)?[ \/]?([\d.]*)/], ['Facebook', /FBA[NV][^;]*/], ['TikTok', /BytedanceWebview|musical_ly/], ['Viber', /Viber/], ['Google App', /GSA\/([\d.]+)/], ['Edge', /(?:EdgiOS|EdgA|Edg)\/([\d.]+)/], ['Opera', /(?:OPR|OPT|OPiOS|OPX)\/([\d.]+)/], ['Samsung Internet', /SamsungBrowser\/([\d.]+)/], ['Firefox', /(?:FxiOS|Firefox)\/([\d.]+)/], ['Chrome', /(?:CriOS|Chrome)\/([\d.]+)/], ['Safari', /Version\/([\d.]+).*Safari/]];
+    for (var i = 0; i < N.length; i++) if ((m = u.match(N[i][1]))) { b = N[i][0] + (m[1] ? ' ' + m[1] : ''); break; }
+    var tg = w.TelegramWebviewProxy || w.TelegramWebview; if (tg) b = 'Telegram';
+    if ((m = u.match(/OS (\d+[_\d]*) like Mac/))) o = (/iPad/.test(u) ? 'iPadOS ' : 'iOS ') + m[1].replace(/_/g, '.'); else if (touchMac) o = 'iPadOS (режим комп’ютера)'; else if ((m = u.match(/Android ([\d.]+)/))) o = 'Android ' + m[1]; else if (/Windows NT 10/.test(u)) o = 'Windows 10 або 11'; else if (/Windows/.test(u)) o = 'Windows'; else if (/Macintosh/.test(u)) o = 'macOS'; else if (/Linux/.test(u)) o = 'Linux';
+    var inApp = !!tg || /Instagram|FBAN|FBAV|FB_IAB|Telegram|BytedanceWebview|musical_ly|Viber|; wv\)/.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u));
+    return { browser: b === 'не визначено' && inApp ? 'вбудований браузер застосунку' : b, os: o, ios: ios, inApp: inApp };
+  };
+  L.facts = function () {
+    var n = navigator, s = w.screen || {}, me = L.who(), yes = function (v) { return v ? 'так' : 'ні'; }, canvas = 'ні', png = 'ні', ls = 'ні', share = 'ні', files = false, f = 'не визначено', c = n.connection || {};
+    try { var k = d.createElement('canvas'); k.width = k.height = 4; var x = k.getContext('2d'); x.fillRect(0, 0, 4, 4); canvas = x.getImageData(1, 1, 1, 1).data[3] === 255 ? 'так' : 'малює порожнє'; png = k.toDataURL('image/png').length > 30 ? (k.toBlob ? 'так' : 'так, запасним способом') : 'ні'; } catch (e) { canvas = 'помилка ' + e.name; }
+    try { w.localStorage.setItem('aoc.test', '1'); ls = w.localStorage.getItem('aoc.test') === '1' ? 'так' : 'ні'; w.localStorage.removeItem('aoc.test'); } catch (e) { ls = 'недоступне (' + e.name + ')'; }
+    try { files = !!(n.canShare && n.canShare({ files: [new File(['a'], 'a.png', { type: 'image/png' })] })); } catch (e) { files = false; } if (n.share) share = files ? 'так, разом із файлами' : 'так, але без файлів';
+    if (d.fonts) { var ok = 0, bad = 0; d.fonts.forEach(function (q) { if (q.status === 'loaded') ok++; if (q.status === 'error') bad++; }); f = 'завантажено ' + ok + (bad ? ', з помилкою ' + bad : ''); }
+    return [['Версія сайту', L.version + (w.KaviaStudio && w.KaviaStudio.local ? ' (приватна)' : '')], ['Студія запустилася', yes(L.ready)], ['Браузер', me.browser], ['Система', me.os], ['Усередині застосунку', yes(me.inApp)], ['Екран', (s.width || '?') + ' × ' + (s.height || '?')], ['Вікно', w.innerWidth + ' × ' + w.innerHeight + ', щільність ' + (w.devicePixelRatio || 1)], ['Видима частина', w.visualViewport ? Math.round(w.visualViewport.width) + ' × ' + Math.round(w.visualViewport.height) : 'не визначено'], ['Дотик', yes(n.maxTouchPoints > 0)], ['Canvas', canvas], ['Створення PNG', png], ['localStorage', ls], ['Web Share API', share], ['Інтернет', (n.onLine === false ? 'немає' : 'є') + (c.effectiveType ? ', ' + c.effectiveType : '')], ['Шрифти', f], ['Менше руху', yes(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)]];
+  };
+  w.kaviaReport = function () { var t = ['The Art of Creating — технічний звіт', new Date().toLocaleString()], F = L.facts(); for (var i = 0; i < F.length; i++) t.push(F[i][0] + ': ' + F[i][1]); t.push('', 'Помилки скриптів: ' + (L.js.length ? '' : 'немає')); t = t.concat(L.js); t.push('Не завантажилося: ' + (L.res.length ? '' : 'усе гаразд')); t = t.concat(L.res); t.push('', navigator.userAgent); return t.join('\n'); };
+})(window, document);
+</script>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="stylesheet" href="styles.css?v=1.2.0">
+</head>
+<body data-app>
+<a class="skip" href="#main">Перейти до вмісту</a>
+
+<header class="top" id="top">
+  <a class="top-brand" href="#hello" data-brand="line">KAVIA · LANGUAGE SCHOOL</a>
+  <nav class="top-nav" aria-label="Розділи">
+    <a href="#letter">Лист</a><a href="#materials">Набір</a><a href="#colours">Кольори</a><a href="#inspiration">Картини</a><a href="#gallery">Галерея</a><a href="#techniques">Техніки</a><a href="#lettering">Написи</a><a href="#words">Афірмації</a><a href="#studio">Студія</a><a href="#certificate">Сертифікат</a>
+  </nav>
+  <button class="top-menu" type="button" id="menuBtn" aria-haspopup="dialog">Розділи</button>
+</header>
+
+<main id="main">
+
+<div class="boot" id="bootFail" role="alert" hidden>
+  <h2>Студія завантажилася не повністю</h2>
+  <p>Найчастіше це повільний інтернет, і допомагає повторна спроба. Якщо ні, відкрий сторінку в оновленому Safari або Chrome.</p>
+  <p><button type="button" id="bootRetry">Спробувати ще раз</button> <button type="button" id="bootClean">Забути збережене й відкрити заново</button></p>
+  <details><summary>Технічний звіт</summary><label for="bootReport">Скопіюй цей текст і надішли вчительці</label><textarea id="bootReport" rows="8" readonly></textarea></details>
+</div>
+
+<section class="hero" id="hello" aria-labelledby="title">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <h1 id="title" lang="en">The Art of Creating</h1>
+    <p class="hero-ed" lang="en">Affirmation Edition</p>
+    <p class="hero-tag" lang="en">Paint your thoughts. Colour your dreams.</p>
+    <p class="hero-for" lang="en">Especially for <span data-person="english">Varyusha</span></p>
+    <div class="hero-act">
+      <a class="btn btn-light" href="#letter">Розпочати творити</a>
+      <p class="hero-hint">Проведи по фарбі пальцем або мишкою: вона ще волога.</p>
+    </div>
+  </div>
+  <p class="hero-col" lang="en" data-brand="collection">CHRISTMAS COLLECTION · 2026</p>
+</section>
+
+<section class="letter" id="letter" aria-labelledby="letterH">
+  <h2 class="vh" id="letterH">Особистий лист</h2>
+  <article class="sheet">
+    <p class="sheet-hi" id="letterHi"></p>
+    <div id="letterBody"></div>
+    <p class="sheet-bye" id="letterBye"></p>
+    <p class="sheet-sign" id="letterSign"></p>
+  </article>
+</section>
+
+<section class="sec" id="materials" aria-labelledby="matH">
+  <div class="head">
+    <h2 id="matH">Твій набір</h2>
+    <p class="head-en" lang="en">everything on your table</p>
+    <p class="head-p">Два полотна, шість пензликів і чотири фарби. Познач, що вже лежить поруч: змішувач і план картини врахують саме ці кольори.</p>
+  </div>
+  <div class="mat">
+    <div class="kit">
+      <ul id="kitList" class="kit-list"></ul>
+      <form id="kitAdd" class="kit-add" hidden>
+        <label>Що додати<input id="kitName" maxlength="40" required placeholder="Наприклад, золотий акрил"></label>
+        <label class="inline"><input type="checkbox" id="kitIsPaint"> Це фарба</label>
+        <label class="inline" id="kitColorWrap" hidden>Її колір <input type="color" id="kitColor" value="#B08A4A"></label>
+        <button class="btn btn-small" type="submit">Додати</button>
+      </form>
+      <div class="row">
+        <button class="link" type="button" id="kitEdit" aria-pressed="false">Змінити склад</button>
+        <button class="link" type="button" id="kitReset" hidden>Повернути початковий список</button>
+      </div>
+    </div>
+
+    <div class="home">
+      <h3>Що знадобиться з дому</h3>
+      <p>Простий олівець, склянка води, серветка й тарілочка або аркуш цупкого паперу замість палітри. На ній зручно змішувати зовсім трохи фарби, щоб нічого не витрачати даремно.</p>
+      <h3>Який пензлик для чого</h3>
+      <p>Найширший — для тла. Середні — для хвиль, листя та клітинок. Найтонший бережи для написів, прожилок і маленьких сердечок. Інші спробуй на папері: кожен лишає свій слід.</p>
+    </div>
+  </div>
+
+  <div class="care">
+    <div><h3>Як змішувати</h3><p>Темний колір сильніший за світлий. Починай із пудрово-рожевої №18 і додавай інші по маленькій краплі. Змішуй потроху на палітрі: якщо відтінок сподобався, зроби його трохи більше, бо точно повторити буде складно.</p></div>
+    <div><h3>Захисти стіл</h3><p>Постели стару газету, клейонку або папір для випікання. Одягни те, що не шкода: сухий акрил із тканини вже не випрати.</p></div>
+    <div><h3>Подбай про пензлики</h3><p>Акрил швидко твердне, тому промивай пензлик водою одразу, а наприкінці — з милом. Не лишай його щетиною вниз у склянці, суши горизонтально.</p></div>
+    <div><h3>Дай фарбі висохнути</h3><p>Тонкий шар сохне швидше, густі мазки значно довше. Орієнтуйся не на годинник, а на дотик: суха фарба не липне й не холодить. Напис роби лише по сухому, інакше кольори змішаються.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="colours" aria-labelledby="colH">
+  <div class="head">
+    <h2 id="colH">Твоя колекція кольорів</h2>
+    <p class="head-en" lang="en">Your Colour Collection</p>
+    <p class="head-p">Чотири фарби ROSA Talent Deco Acrylic. Торкнися баночки, щоб познайомитися з кольором ближче.</p>
+  </div>
+  <div class="jars" id="jars" role="tablist" aria-label="Фарби набору"></div>
+  <div class="jar-info" id="jarInfo" role="tabpanel" tabindex="0">
+    <canvas id="jarCanvas" width="900" height="300" role="img" aria-label=""></canvas>
+    <div>
+      <h3 id="jarT"></h3>
+      <p id="jarF" class="jar-f"></p>
+      <p id="jarA"></p>
+      <p class="lbl">З чим поєднати</p>
+      <ul id="jarP" class="jar-p"></ul>
+    </div>
+  </div>
+  <p class="hint note">Зображення баночок ілюстративні, а відтінки на екрані можуть відрізнятися від справжніх.</p>
+
+  <div class="head head-sub">
+    <h3 class="h2ish" id="mixH">Мистецтво змішування</h3>
+    <p class="head-en" lang="en">The Art of Mixing Colours</p>
+    <p class="head-p">Шість пар із твоєї палітри. Обери одну й посувай повзунок: зразок змінюється разом із пропорцією.</p>
+  </div>
+  <div class="mat">
+    <ul class="combos" id="combos"></ul>
+    <div class="pair">
+      <canvas id="pairCanvas" width="900" height="300" role="img" aria-label="Мазок суміші"></canvas>
+      <p class="mix-out" id="pairOut" aria-live="polite"></p>
+      <div class="pair-sel"><label>Перша фарба<select id="pairA"></select></label><label>Друга фарба<select id="pairB"></select></label></div>
+      <label class="rng">Пропорція<input type="range" id="pairR" min="0" max="100" step="1" value="50"></label>
+      <div class="pair-ends" aria-hidden="true"><span id="pairL"></span><span id="pairQ"></span></div>
+      <div class="row"><button class="btn btn-small" type="button" id="pairBg">Узяти для тла</button><button class="btn btn-small btn-line" type="button" id="pairInk">Узяти для напису</button></div>
+    </div>
+  </div>
+  <p class="mix-note">Цифрове змішування кольорів є приблизною симуляцією. Результат змішування справжніх акрилових фарб залежить від пігментів, пропорцій та особливостей фарби. Починай із невеликої кількості фарби та експериментуй із пропорціями.</p>
+  <p class="hint note">Рожевий із зеленим часто дає сіруваті або коричнюваті відтінки. Це не помилка: вони гарно відтіняють яскраві кольори. Спершу змішай краплю на палітрі.</p>
+
+  <details class="more">
+    <summary>Змішати три або чотири фарби</summary>
+    <div class="mixer">
+      <p>Додавай краплі й дивись, що вийде.</p>
+      <canvas id="mixCanvas" width="900" height="420" role="img" aria-label="Мазок змішаного кольору"></canvas>
+      <p class="mix-out" id="mixOut" aria-live="polite"></p>
+      <ul id="mixList" class="mix-list"></ul>
+      <div class="row">
+        <button class="btn btn-small" type="button" id="mixUse">Взяти колір у студію</button>
+        <button class="link" type="button" id="mixClear">Почати заново</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="head head-sub">
+    <h3 class="h2ish" id="palH">Готові палітри</h3>
+    <p class="head-en" lang="en">Ready-to-Use Colour Palettes</p>
+  </div>
+  <ul class="palc" id="palCards"></ul>
+</section>
+
+<section class="insp" id="inspiration" aria-labelledby="inH">
+  <div class="insp-in">
+    <div class="head">
+      <h2 id="inH">Чотири картини для натхнення</h2>
+      <p class="head-en" lang="en">Creative Inspiration</p>
+      <p class="head-p">Усі вони можливі з твоїми чотирма фарбами. Це не зразки для копіювання: міняй кольори, композицію та слова, і вийде картина, якої ще ні в кого немає.</p>
+    </div>
+    <ul class="hang" id="hang"></ul>
+  </div>
+</section>
+
+<section class="gal" id="gallery" aria-labelledby="galH">
+  <div class="gal-in">
+    <div class="head">
+      <h2 id="galH">Галерея натхнення</h2>
+      <p class="head-en" lang="en">look closer and borrow freely</p>
+      <p class="head-p">Ще сімнадцять ідей у найрізноманітніших кольорах. Натисни на роботу, щоб роздивитися техніку й побачити, як повторити її своїми чотирма фарбами.</p>
+    </div>
+    <div class="filters" id="galFilters" role="group" aria-label="Фільтр за темою"></div>
+    <div class="filters filters-2" id="galLevels" role="group" aria-label="Фільтр за складністю"></div>
+    <p class="vh" id="galCount" aria-live="polite"></p>
+    <ul class="wall" id="wall"></ul>
+  </div>
+</section>
+
+<section class="sec" id="techniques" aria-labelledby="techH">
+  <div class="head">
+    <h2 id="techH">Техніки</h2>
+    <p class="head-en" lang="en">watch the brush move</p>
+    <p class="head-p">Обери прийом і подивись, як рухається пензлик. Можна зупиняти, повертатися назад і відкривати кроки в будь-якому порядку.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Прийоми" id="demoTabs"></div>
+  <div class="demo" id="demoPanel" role="tabpanel" tabindex="0" aria-labelledby="">
+    <div class="demo-pic">
+      <canvas id="demoCanvas" width="800" height="1000" role="img" aria-label=""></canvas>
+      <div class="demo-ctl">
+        <button class="btn" type="button" id="demoPlay">Показати рух пензлика</button>
+        <button class="link" type="button" id="demoAgain">Спочатку</button>
+      </div>
+    </div>
+    <div class="demo-txt">
+      <h3 id="demoTitle"></h3>
+      <p id="demoIntro"></p>
+      <ol id="demoSteps" class="steps"></ol>
+    </div>
+  </div>
+
+  <div class="head head-sub">
+    <h3 class="h2ish" id="vidH">Дев’ять прийомів, які варто підгледіти</h3>
+    <p class="head-p" id="vidNote"></p>
+  </div>
+  <ul class="vids" id="vids"></ul>
+  <div id="refsBox" hidden>
+    <h3 class="h2ish refs-h">Подивитися в авторів</h3>
+    <ul class="refs" id="refs"></ul>
+  </div>
+</section>
+
+<section class="sec" id="lettering" aria-labelledby="leH">
+  <div class="head">
+    <h2 id="leH">Мистецтво напису</h2>
+    <p class="head-en" lang="en">The Art of Lettering</p>
+    <p class="head-p">Маркер не потрібен. Олівець, найтонший пензлик і трохи фарби: цього досить, щоб слова ожили.</p>
+  </div>
+  <div class="demo" id="letPanel">
+    <div class="demo-pic">
+      <canvas id="letCanvas" width="800" height="1000" role="img" aria-label="Демонстрація напису"></canvas>
+      <div class="demo-ctl">
+        <button class="btn" type="button" id="letPlay">Подивитися, як з’являється напис</button>
+        <button class="link" type="button" id="letAgain">Спочатку</button>
+      </div>
+    </div>
+    <ol id="letSteps" class="steps steps-let"></ol>
+  </div>
+
+  <div class="head head-sub">
+    <h3 class="h2ish" id="coH">Який колір обрати для слів</h3>
+    <p class="head-en" lang="en">Choosing the Right Colour for Your Affirmation</p>
+    <p class="head-p">Світлий напис краще видно на темному тлі, темний на світлому. Обери пару з набору або склади свою.</p>
+  </div>
+  <div class="con">
+    <div class="con-view">
+      <canvas id="conCanvas" width="600" height="600" role="img" aria-label=""></canvas>
+      <p class="con-v" id="conV" aria-live="polite"></p>
+      <p class="hint" id="conTip"></p>
+    </div>
+    <div class="con-ctl">
+      <ul class="con-ex" id="conEx"></ul>
+      <p class="lbl">Колір тла</p>
+      <div class="inks" id="conBg" role="group" aria-label="Колір тла"></div>
+      <p class="lbl">Колір напису</p>
+      <div class="inks" id="conInk" role="group" aria-label="Колір напису"></div>
+      <p class="hint">Останній кружечок відкриває будь-який інший колір для цифрових спроб.</p>
+      <button class="btn btn-small" type="button" id="conUse">Спробувати в студії</button>
+    </div>
+  </div>
+</section>
+
+<section class="words" id="words" aria-labelledby="wordsH">
+  <div class="words-in">
+    <div class="head">
+      <h2 id="wordsH">Слова для тебе</h2>
+      <p class="head-en" lang="en">words worth painting</p>
+      <p class="head-p">Тридцять афірмацій двома мовами, три девізи та вісім коротких слів. Познач сердечком ті, що відгукуються, або напиши свої.</p>
+    </div>
+    <div class="filters" id="affFilters" role="group" aria-label="Фільтр афірмацій"></div>
+    <div class="row"><button class="link" type="button" id="affRandom">Вибрати навмання</button></div>
+    <ul class="aff" id="affList" aria-live="polite"></ul>
+    <form class="own" id="ownForm">
+      <h3>Напиши своє</h3>
+      <label>Твоя фраза будь-якою мовою<input id="ownText" maxlength="120" required autocomplete="off" placeholder="Те, що хочеться бачити щодня"></label>
+      <label>Переклад, якщо хочеш<input id="ownTr" maxlength="120" autocomplete="off"></label>
+      <button class="btn" type="submit">Зберегти фразу</button>
+    </form>
+  </div>
+</section>
+
+<section class="studio" id="studio" aria-labelledby="stH">
+  <div class="head">
+    <h2 id="stH">Твоя студія</h2>
+    <p class="head-en" lang="en">paint it here first</p>
+    <p class="head-p">Обери полотно, збери тло, кольори та слова. Перетягуй напис просто на полотні. Тут можна все, навіть кольори, яких немає в наборі, а план унизу підкаже, як бути зі справжніми фарбами. Усе зберігається само на цьому пристрої.</p>
+  </div>
+  <div class="st">
+    <div class="st-view">
+      <div class="stage" id="stage">
+        <canvas id="stCanvas" width="800" height="1200" role="img" aria-label="Ескіз картини"></canvas>
+        <p class="stage-fail" id="stFail" role="alert" hidden><span>Полотно не намалювалося: пристрою бракує пам’яті.</span><button class="btn btn-small" type="button" id="stFailBtn">Спробувати ще раз</button></p>
+        <div class="stage-grid" id="stGrid" hidden></div>
+        <div class="stage-mid" id="stMid" hidden></div>
+        <div id="stItems"></div>
+      </div>
+      <div class="st-bar" role="group" aria-label="Дії з ескізом">
+        <button type="button" id="undo">Назад</button>
+        <button type="button" id="redo">Вперед</button>
+        <button type="button" id="reset">Скинути</button>
+        <button type="button" id="grid" aria-pressed="false">Сітка 5 см</button>
+      </div>
+    </div>
+    <div class="st-ctl">
+      <div class="tabs tabs-st" role="tablist" aria-label="Налаштування картини">
+        <button role="tab" type="button" id="tabBg" aria-controls="pBg" aria-selected="true">Тло</button>
+        <button role="tab" type="button" id="tabCol" aria-controls="pCol" aria-selected="false" tabindex="-1">Кольори</button>
+        <button role="tab" type="button" id="tabTxt" aria-controls="pTxt" aria-selected="false" tabindex="-1">Напис</button>
+        <button role="tab" type="button" id="tabEnd" aria-controls="pEnd" aria-selected="false" tabindex="-1">Готово</button>
+      </div>
+      <div role="tabpanel" id="pBg" aria-labelledby="tabBg" class="pane">
+        <div class="seg" id="stFmt" role="group" aria-label="Формат полотна">
+          <button type="button" data-v="classic"><b lang="en">Classic Canvas</b>20 × 30 см</button><button type="button" data-v="mini"><b lang="en">Mini Canvas</b>15 × 15 см</button>
+        </div>
+        <div class="tpls" id="stTpl" role="group" aria-label="Візерунок тла"></div>
+        <label class="rng">Розмір візерунка<input type="range" id="stScale" min="0.5" max="2" step="0.05"></label>
+        <label class="inline"><input type="checkbox" id="stDetail"> Дрібні деталі поверх тла</label>
+        <button class="btn btn-small btn-line" type="button" id="stSeed">Перемалювати інакше</button>
+      </div>
+      <div role="tabpanel" id="pCol" aria-labelledby="tabCol" class="pane" hidden>
+        <p class="lbl">З твого набору</p>
+        <div class="pals" id="stPalsKit" role="group" aria-label="Палітри набору"></div>
+        <p class="lbl">Для цифрових експериментів</p>
+        <div class="pals" id="stPals" role="group" aria-label="Інші палітри"></div>
+        <p class="lbl">Власні кольори тла</p>
+        <div class="cols" id="stCols"></div>
+        <button class="btn btn-small btn-line" type="button" id="stShuffle">Поміняти місцями</button>
+      </div>
+      <div role="tabpanel" id="pTxt" aria-labelledby="tabTxt" class="pane" hidden>
+        <div class="seg" id="stMode" role="group" aria-label="Що написати">
+          <button type="button" data-v="phrase">Фраза</button><button type="button" data-v="motto">Девіз</button><button type="button" data-v="words">Окремі слова</button>
+        </div>
+        <div class="seg seg-s" id="stLang" role="group" aria-label="Мова напису">
+          <button type="button" data-v="en">English</button><button type="button" data-v="uk">Українська</button><button type="button" data-v="both">Обидві</button>
+        </div>
+        <div id="stPick"></div>
+        <div id="stChips" class="chips" role="group" aria-label="Написи на полотні"></div>
+        <div id="stEdit">
+          <label>Текст напису<textarea id="stText" rows="3" maxlength="200"></textarea></label>
+          <label class="rng">Розмір<input type="range" id="stSize" min="40" max="420" step="2"></label>
+          <label class="rng">Нахил<input type="range" id="stRot" min="-30" max="30" step="1"></label>
+          <div class="nudge" role="group" aria-label="Положення напису">
+            <button type="button" data-n="l" aria-label="Ліворуч">←</button><button type="button" data-n="u" aria-label="Вгору">↑</button><button type="button" data-n="c">По центру</button><button type="button" data-n="d" aria-label="Вниз">↓</button><button type="button" data-n="r" aria-label="Праворуч">→</button>
+          </div>
+          <button class="link" type="button" id="stDel">Прибрати цей напис</button>
+        </div>
+        <button class="btn btn-small btn-line" type="button" id="stAdd">Додати ще один напис</button>
+        <p class="lbl">Шрифт</p>
+        <div class="fonts" id="stFonts" role="group" aria-label="Шрифт"></div>
+        <p class="lbl">Колір напису</p>
+        <div class="inks" id="stInks"></div>
+        <p class="lbl">Щоб слова було видно</p>
+        <div class="seg seg-s" id="stFx" role="group" aria-label="Ефект напису">
+          <button type="button" data-v="none">Просто</button><button type="button" data-v="shadow">З тінню</button><button type="button" data-v="dab">На мазку</button>
+        </div>
+        <p class="hint" id="stHint" aria-live="polite"></p>
+      </div>
+      <div role="tabpanel" id="pEnd" aria-labelledby="tabEnd" class="pane" hidden>
+        <button class="btn" type="button" id="stPng">Завантажити PNG</button>
+        <button class="btn btn-line" type="button" id="stShare">Поділитися або зберегти інакше</button>
+        <p class="hint" id="stPx"></p>
+        <div class="inapp" id="inApp" hidden><p>Схоже, сайт відкрито всередині іншого застосунку. Малювати можна й тут, а щоб зберегти картину, надійніше відкрити його в <span class="inapp-b">Safari</span>.</p><button class="link" type="button" data-copylink>Скопіювати адресу</button></div>
+        <p class="lbl">Мої ескізи</p>
+        <button class="btn btn-small btn-line" type="button" id="skSave">Зберегти цей ескіз</button>
+        <ul class="sk" id="skList"></ul>
+      </div>
+    </div>
+  </div>
+  <div class="plan" id="plan" aria-labelledby="planH">
+    <h3 class="h2ish" id="planH">Як перенести це на полотно</h3>
+    <div class="plan-in">
+      <div><p class="lbl">Змішай ці кольори зі своїх фарб</p><ul id="planCols" class="plan-cols"></ul></div>
+      <ol id="planSteps" class="plan-steps"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec cert" id="certificate" aria-labelledby="ceH">
+  <div class="head">
+    <h2 id="ceH">На згадку</h2>
+    <p class="head-en" lang="en">Certificate of Creativity</p>
+    <p class="head-p">Якщо захочеш, збережи маленький сертифікат зі своїм ескізом. Він не про оцінку й нічого не перевіряє: просто пам’ять про день, коли з’явилася твоя картина.</p>
+  </div>
+  <div class="ce">
+    <canvas id="ceCanvas" width="1000" height="707" role="img" aria-label="Сертифікат творчості"></canvas>
+    <form id="ceForm" class="ce-form">
+      <div class="seg seg-s" id="ceLang" role="group" aria-label="Мова сертифіката"><button type="button" data-v="uk">Українська</button><button type="button" data-v="en">English</button></div>
+      <label>Ім’я на сертифікаті<input id="ceName" maxlength="40" autocomplete="off"></label>
+      <label>Назва картини<input id="ceArt" maxlength="60" autocomplete="off" placeholder="Можна лишити порожнім"></label>
+      <label>Дата<input id="ceDate" maxlength="40" autocomplete="off"></label>
+      <button class="btn" type="submit">Завантажити сертифікат</button>
+      <button class="link" type="button" id="ceMore">Поділитися або зберегти інакше</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p class="foot-t" lang="en">Paint your thoughts. Colour your dreams.</p>
+  <p><span data-brand="line">KAVIA · LANGUAGE SCHOOL</span><br><span data-brand="collection">CHRISTMAS COLLECTION · 2026</span></p>
+  <button class="link link-light" type="button" id="personBtn">Змінити ім’я на сайті</button>
+  <button class="link link-light" type="button" id="helpBtn">Технічна допомога</button>
+  <p class="foot-mode" id="modeNote" hidden>Приватний перегляд: показано фото та відео з архіву. Не публікуй цю версію.</p>
+  <div class="kavia-rights" style="max-width:42rem;margin:1.6rem auto 0;padding:1.2rem 1rem 0;border-top:1px solid rgba(255,255,255,.3);font-size:.85rem;line-height:1.6;text-align:center;overflow-wrap:anywhere">
+    <p lang="en">© 2026 Kavia Language School. All rights reserved.<br>Created by Kateryna Polyviana</p>
+    <p>Персональний авторський проєкт. Копіювання, поширення, перепублікація та комерційне використання авторських матеріалів без дозволу правовласника заборонені. Сторонні матеріали використовуються на умовах їхніх відповідних ліцензій.</p>
+    <p lang="en">Created with care. Especially for Varyusha.</p>
+  </div>
+</footer>
+
+<dialog class="dlg dlg-menu" id="menuDlg" aria-label="Розділи">
+  <button class="dlg-x" type="button" data-close>Закрити</button>
+  <nav aria-label="Розділи сайту"><a href="#letter">Лист</a><a href="#materials">Набір</a><a href="#colours">Кольори</a><a href="#inspiration">Картини</a><a href="#gallery">Галерея</a><a href="#techniques">Техніки</a><a href="#lettering">Написи</a><a href="#words">Афірмації</a><a href="#studio">Студія</a><a href="#certificate">Сертифікат</a></nav>
+</dialog>
+
+<dialog class="dlg dlg-work" id="workDlg" aria-labelledby="wkT">
+  <div class="wk">
+    <div class="wk-view"><div class="wk-pic" id="wkPic" tabindex="0" role="group" aria-label="Зображення"><img id="wkImg" alt=""></div>
+      <p class="wk-err" id="wkErr" hidden>Зображення не завантажилося. <button class="link" type="button" id="wkRetry">Спробувати ще раз</button></p>
+      <button class="wk-zoom" type="button" id="wkZoom" aria-pressed="false">Збільшити</button></div>
+    <div class="wk-txt">
+      <h3 id="wkT"></h3>
+      <p id="wkLevel" class="wk-level"></p>
+      <p id="wkTech"></p>
+      <p id="wkTip" class="wk-tip"></p>
+      <div id="wkCols" class="wk-cols"></div>
+      <div class="wk-kit"><p class="lbl">Із твоїх чотирьох фарб</p><div id="wkKit" class="wk-cols"></div><p id="wkKitT"></p></div>
+      <p id="wkSrc" class="hint"></p>
+      <div class="wk-btns"><button class="btn" type="button" id="wkUseKit">Спробувати в кольорах набору</button><button class="btn btn-line" type="button" id="wkUse">Взяти цей стиль у студію</button></div>
+      <div class="row"><button class="link" type="button" id="wkPrev">Попередня</button><button class="link" type="button" id="wkNext">Наступна</button><button class="link" type="button" data-close>Закрити</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dlg dlg-work" id="inspDlg" aria-labelledby="isT">
+  <div class="wk">
+    <div class="wk-view"><div class="wk-pic" id="isPic" tabindex="0" role="group" aria-label="Картина"><img id="isImg" alt=""></div>
+      <p class="wk-err" id="isErr" hidden>Зображення не завантажилося. <button class="link" type="button" id="isRetry">Спробувати ще раз</button></p>
+      <button class="wk-zoom" type="button" id="isZoom" aria-pressed="false">Збільшити</button></div>
+    <div class="wk-txt">
+      <h3 id="isT" lang="en"></h3>
+      <p id="isMood"></p>
+      <p id="isSize" class="wk-level"></p>
+      <ul id="isCols" class="is-cols"></ul>
+      <h4>Крок за кроком</h4>
+      <ol id="isSteps" class="plan-steps"></ol>
+      <h4>Пензлики</h4><p id="isBr"></p>
+      <h4>Слова, що пасують</h4><ul id="isWords" class="is-words"></ul>
+      <h4>Куди поставити напис</h4><p id="isLet"></p>
+      <p class="wk-tip">Це лише натхнення. Міняй усе, що захочеш.</p>
+      <div class="wk-btns"><button class="btn" type="button" id="isUse">Спробувати в студії</button></div>
+      <div class="row"><button class="link" type="button" id="isPrev">Попередня</button><button class="link" type="button" id="isNext">Наступна</button><button class="link" type="button" data-close>Закрити</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dlg dlg-person" id="personDlg" aria-labelledby="peH">
+  <form id="personForm" method="dialog">
+    <h3 id="peH">Чия це студія?</h3>
+    <p>Зміни бачитимеш лише ти, на цьому пристрої.</p>
+    <label>Ім’я<input id="peName" maxlength="30" required autocomplete="off"></label>
+    <label>Звертання в листі<input id="peVoc" maxlength="30" required autocomplete="off"></label>
+    <label>Англійською<input id="peEn" maxlength="30" required autocomplete="off"></label>
+    <div class="row"><button class="btn" type="submit" value="ok">Зберегти</button><button class="link" type="button" id="peReset">Повернути початкове</button><button class="link" type="button" data-close>Закрити</button></div>
+  </form>
+</dialog>
+
+<dialog class="dlg dlg-save" id="saveDlg" aria-labelledby="svH">
+  <h3 id="svH">Готово</h3>
+  <p id="svTip"></p>
+  <img id="svImg" alt="Готове зображення">
+  <p class="hint" id="svNote" aria-live="polite"></p>
+  <div class="sv-act">
+    <button class="btn" type="button" id="svShare">Поділитися або зберегти у Фото</button>
+    <a class="btn btn-line" id="svDown">Завантажити файл</a>
+    <a class="link" id="svOpen" target="_blank" rel="noopener">Відкрити зображення окремо</a>
+    <button class="link" type="button" data-copylink id="svCopy">Скопіювати адресу сайту</button>
+    <button class="link" type="button" data-close>Закрити</button>
+  </div>
+</dialog>
+
+<dialog class="dlg dlg-help" id="helpDlg" aria-labelledby="hpH">
+  <h3 id="hpH">Технічна допомога</h3>
+  <p>Якщо щось не працює, онови сторінку. Не допомогло — скопіюй звіт і надішли його вчительці. Сам сайт нічого нікуди не надсилає, імені та твоїх текстів у звіті немає.</p>
+  <div class="row"><button class="btn" type="button" id="hpCopy">Скопіювати технічний звіт</button><button class="link" type="button" id="hpReload">Оновити сторінку</button></div>
+  <textarea id="hpText" rows="6" readonly aria-label="Текст звіту" hidden></textarea>
+  <dl id="hpFacts"></dl>
+  <h4>Останні помилки</h4><ul id="hpJs" class="hp-log"></ul>
+  <h4>Що не завантажилося</h4><ul id="hpRes" class="hp-log"></ul>
+  <div class="row"><button class="link" type="button" id="hpClean">Стерти все збережене на цьому пристрої</button><button class="link" type="button" data-close>Закрити</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="undo-bar" id="undoBar" role="status" hidden><span id="undoMsg"></span><button type="button" id="undoBtn">Повернути</button></div>
+<noscript><p class="nojs">Щоб малювати тут, увімкни JavaScript у браузері.</p></noscript>
+<script src="config.js?v=1.2.0"></script>
+<script src="script.js?v=1.2.0"></script>
+</body>
+</html>
